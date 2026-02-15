@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Persistent Shopping Cart Demo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      color: #667eea;
+      margin-bottom: 8px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .session-info {
+      background: #f7fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-top: 16px;
+      font-size: 13px;
+      color: #4a5568;
+      font-family: 'Courier New', monospace;
+    }
+
+    .session-info strong {
+      color: #2d3748;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 968px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .products-section, .cart-section {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      color: #2d3748;
+      margin-bottom: 20px;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cart-badge {
+      background: #667eea;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .product-card {
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .product-card:hover {
+      border-color: #667eea;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+    }
+
+    .product-image {
+      width: 100%;
+      height: 150px;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .product-name {
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    .product-price {
+      color: #667eea;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .add-to-cart-btn {
+      width: 100%;
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      font-size: 14px;
+    }
+
+    .add-to-cart-btn:hover {
+      background: #5568d3;
+    }
+
+    .add-to-cart-btn:active {
+      transform: scale(0.98);
+    }
+
+    .cart-empty {
+      text-align: center;
+      padding: 48px 24px;
+      color: #a0aec0;
+    }
+
+    .cart-empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .cart-items {
+      margin-bottom: 24px;
+    }
+
+    .cart-item {
+      display: flex;
+      gap: 16px;
+      padding: 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .cart-item:hover {
+      border-color: #cbd5e0;
+      background: #f7fafc;
+    }
+
+    .cart-item-image {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .cart-item-details {
+      flex: 1;
+    }
+
+    .cart-item-name {
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 4px;
+    }
+
+    .cart-item-price {
+      color: #667eea;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .cart-item-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border: 2px solid #e2e8f0;
+      background: white;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #667eea;
+      transition: all 0.2s ease;
+    }
+
+    .qty-btn:hover {
+      border-color: #667eea;
+      background: #f7fafc;
+    }
+
+    .qty-display {
+      min-width: 32px;
+      text-align: center;
+      font-weight: 600;
+      color: #2d3748;
+    }
+
+    .remove-btn {
+      margin-left: auto;
+      background: #fc8181;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.3s ease;
+    }
+
+    .remove-btn:hover {
+      background: #f56565;
+    }
+
+    .cart-summary {
+      border-top: 2px solid #e2e8f0;
+      padding-top: 20px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      color: #4a5568;
+    }
+
+    .summary-row.total {
+      font-size: 20px;
+      font-weight: bold;
+      color: #2d3748;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 2px solid #e2e8f0;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      background: #48bb78;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: background 0.3s ease;
+    }
+
+    .checkout-btn:hover {
+      background: #38a169;
+    }
+
+    .clear-cart-btn {
+      width: 100%;
+      background: #e2e8f0;
+      color: #4a5568;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .clear-cart-btn:hover {
+      background: #cbd5e0;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 24px;
+      color: #a0aec0;
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #48bb78;
+      color: white;
+      padding: 16px 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      animation: slideIn 0.3s ease;
+      z-index: 1000;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .features {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 24px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .features h3 {
+      color: #2d3748;
+      margin-bottom: 16px;
+      font-size: 18px;
+    }
+
+    .features ul {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .features li {
+      padding: 12px;
+      background: #f7fafc;
+      border-radius: 6px;
+      color: #4a5568;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .features li::before {
+      content: '✓';
+      color: #48bb78;
+      font-weight: bold;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🛒 Persistent Shopping Cart Demo</h1>
+      <p class="subtitle">Close your browser, restart the server - your cart persists!</p>
+      <div class="session-info">
+        <strong>Session ID:</strong> <span id="sessionId">Loading...</span>
+      </div>
+    </header>
+
+    <div class="main-content">
+      <div class="products-section">
+        <h2>Products</h2>
+        <div class="products-grid" id="productsGrid">
+          <!-- Products will be loaded here -->
+        </div>
+      </div>
+
+      <div class="cart-section">
+        <h2>
+          Shopping Cart
+          <span class="cart-badge" id="cartBadge">0</span>
+        </h2>
+        <div id="cartContent">
+          <div class="loading">Loading cart...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="features">
+      <h3>✨ Features Demonstrated</h3>
+      <ul>
+        <li>Browser persistence - survives close/reopen</li>
+        <li>Server persistence - survives server restarts</li>
+        <li>Multi-user support - separate carts per session</li>
+        <li>Auto-cleanup - items expire after 7 days</li>
+        <li>Real-time updates - no page refresh needed</li>
+        <li>Quantity management - increase/decrease items</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // Sample products
+    const PRODUCTS = [
+      { id: 'prod-1', name: 'Wireless Headphones', price: 79.99, emoji: '🎧' },
+      { id: 'prod-2', name: 'Smart Watch', price: 249.99, emoji: '⌚' },
+      { id: 'prod-3', name: 'Laptop Stand', price: 39.99, emoji: '💻' },
+      { id: 'prod-4', name: 'Mechanical Keyboard', price: 129.99, emoji: '⌨️' },
+      { id: 'prod-5', name: 'USB-C Hub', price: 49.99, emoji: '🔌' },
+      { id: 'prod-6', name: 'Webcam HD', price: 89.99, emoji: '📹' },
+    ];
+
+    const API_URL = 'http://localhost:3000/api';
+    let sessionId = null;
+
+    // Initialize app
+    async function init() {
+      await getOrCreateSession();
+      renderProducts();
+      await loadCart();
+    }
+
+    // Get existing session from localStorage or create new one
+    async function getOrCreateSession() {
+      const storedSessionId = localStorage.getItem('cartSessionId');
+      
+      if (storedSessionId) {
+        // Validate existing session
+        try {
+          const response = await fetch(`${API_URL}/session/${storedSessionId}`);
+          if (response.ok) {
+            sessionId = storedSessionId;
+            document.getElementById('sessionId').textContent = sessionId;
+            return;
+          }
+        } catch (error) {
+          console.error('Session validation failed:', error);
+        }
+      }
+      
+      // Create new session
+      try {
+        const response = await fetch(`${API_URL}/session`, { method: 'POST' });
+        const data = await response.json();
+        sessionId = data.sessionId;
+        localStorage.setItem('cartSessionId', sessionId);
+        document.getElementById('sessionId').textContent = sessionId;
+      } catch (error) {
+        console.error('Failed to create session:', error);
+        showNotification('Failed to initialize session', 'error');
+      }
+    }
+
+    // Render products
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid');
+      grid.innerHTML = PRODUCTS.map(product => `
+        <div class="product-card" onclick="addToCart('${product.id}')">
+          <div class="product-image">${product.emoji}</div>
+          <div class="product-name">${product.name}</div>
+          <div class="product-price">$${product.price.toFixed(2)}</div>
+          <button class="add-to-cart-btn">Add to Cart</button>
+        </div>
+      `).join('');
+    }
+
+    // Add item to cart
+    async function addToCart(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      try {
+        const response = await fetch(`${API_URL}/cart/${sessionId}/items`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            productId: product.id,
+            productName: product.name,
+            price: product.price,
+            quantity: 1,
+            imageUrl: product.emoji
+          })
+        });
+
+        if (response.ok) {
+          showNotification(`${product.name} added to cart!`);
+          await loadCart();
+        }
+      } catch (error) {
+        console.error('Failed to add to cart:', error);
+        showNotification('Failed to add item', 'error');
+      }
+    }
+
+    // Load cart from server
+    async function loadCart() {
+      try {
+        const response = await fetch(`${API_URL}/cart/${sessionId}`);
+        const data = await response.json();
+        renderCart(data.items);
+      } catch (error) {
+        console.error('Failed to load cart:', error);
+        document.getElementById('cartContent').innerHTML = 
+          '<div class="cart-empty"><div class="cart-empty-icon">⚠️</div>Failed to load cart</div>';
+      }
+    }
+
+    // Render cart
+    function renderCart(items) {
+      const cartContent = document.getElementById('cartContent');
+      const cartBadge = document.getElementById('cartBadge');
+      
+      const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
+      cartBadge.textContent = totalItems;
+
+      if (items.length === 0) {
+        cartContent.innerHTML = `
+          <div class="cart-empty">
+            <div class="cart-empty-icon">🛒</div>
+            <p>Your cart is empty</p>
+          </div>
+        `;
+        return;
+      }
+
+      const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const tax = subtotal * 0.1; // 10% tax
+      const total = subtotal + tax;
+
+      cartContent.innerHTML = `
+        <div class="cart-items">
+          ${items.map(item => `
+            <div class="cart-item">
+              <div class="cart-item-image">${item.image_url || '📦'}</div>
+              <div class="cart-item-details">
+                <div class="cart-item-name">${item.product_name}</div>
+                <div class="cart-item-price">$${item.price.toFixed(2)}</div>
+                <div class="cart-item-controls">
+                  <button class="qty-btn" onclick="updateQuantity(${item.id}, ${item.quantity - 1})">−</button>
+                  <span class="qty-display">${item.quantity}</span>
+                  <button class="qty-btn" onclick="updateQuantity(${item.id}, ${item.quantity + 1})">+</button>
+                  <button class="remove-btn" onclick="removeItem(${item.id})">Remove</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="cart-summary">
+          <div class="summary-row">
+            <span>Subtotal:</span>
+            <span>$${subtotal.toFixed(2)}</span>
+          </div>
+          <div class="summary-row">
+            <span>Tax (10%):</span>
+            <span>$${tax.toFixed(2)}</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total:</span>
+            <span>$${total.toFixed(2)}</span>
+          </div>
+          <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
+          <button class="clear-cart-btn" onclick="clearCart()">Clear Cart</button>
+        </div>
+      `;
+    }
+
+    // Update item quantity
+    async function updateQuantity(itemId, newQuantity) {
+      if (newQuantity < 1) {
+        await removeItem(itemId);
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_URL}/cart/${sessionId}/items/${itemId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ quantity: newQuantity })
+        });
+
+        if (response.ok) {
+          await loadCart();
+        }
+      } catch (error) {
+        console.error('Failed to update quantity:', error);
+      }
+    }
+
+    // Remove item from cart
+    async function removeItem(itemId) {
+      try {
+        const response = await fetch(`${API_URL}/cart/${sessionId}/items/${itemId}`, {
+          method: 'DELETE'
+        });
+
+        if (response.ok) {
+          showNotification('Item removed from cart');
+          await loadCart();
+        }
+      } catch (error) {
+        console.error('Failed to remove item:', error);
+      }
+    }
+
+    // Clear entire cart
+    async function clearCart() {
+      if (!confirm('Are you sure you want to clear your cart?')) return;
+
+      try {
+        const response = await fetch(`${API_URL}/cart/${sessionId}`, {
+          method: 'DELETE'
+        });
+
+        if (response.ok) {
+          showNotification('Cart cleared');
+          await loadCart();
+        }
+      } catch (error) {
+        console.error('Failed to clear cart:', error);
+      }
+    }
+
+    // Checkout
+    function checkout() {
+      showNotification('Checkout functionality would go here! 🎉');
+    }
+
+    // Show notification
+    function showNotification(message, type = 'success') {
+      const notification = document.createElement('div');
+      notification.className = 'notification';
+      notification.textContent = message;
+      
+      if (type === 'error') {
+        notification.style.background = '#fc8181';
+      }
+      
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.style.animation = 'slideIn 0.3s ease reverse';
+        setTimeout(() => notification.remove(), 300);
+      }, 3000);
+    }
+
+    // Initialize on page load
+    init();
+  </script>
+</body>
+</html>
